@@ -50,6 +50,12 @@ jobs:
       - name: Build real Telegram Web A UI with Eitaa Transport Bridge
         env:
           APP_ENV: production
+          APP_TITLE: 'Eitaa Shell'
+          BASE_URL: 'https://appassets.androidplatform.net/assets/tg'
+          # مقادیر ساختگی فقط برای عبور از بررسی بیلد vite.config.ts در telegram-tt
+          # (هیچ اتصال یا استفاده‌ای از سرورهای تلگرام/GramJS وجود ندارد)
+          TELEGRAM_API_ID: '0'
+          TELEGRAM_API_HASH: '00000000000000000000000000000000'
           NODE_OPTIONS: --max-old-space-size=4096
           EITAA_SHELL_ROOT: ${{ github.workspace }}
         run: |
