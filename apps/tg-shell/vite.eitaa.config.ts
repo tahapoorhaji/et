@@ -1,11 +1,13 @@
 /**
  * پیکربندی Vite خارجی و Zero-Touch برای بیلد `Ajaxy/telegram-tt` با پل ایتا.
- * هیچ فایلی داخل `vendor/telegram-tt/` ویرایش نمی‌شود؛ این فایل فقط روی سرور
- * GitHub Actions (یا محیط دلخواه شما) اجرا می‌شود.
+ * این فایل توسط GitHub Actions به‌صورت موقت به `vendor/telegram-tt/.vite.eitaa.config.ts`
+ * کپی و اجرا می‌شود تا Vite بتواند `./vite.config.ts` و تمام پلاگین‌های آن را به‌صورت ایستا باندل کند،
+ * بدون اینکه هیچ فایل اصلی داخل `vendor/telegram-tt/` تغییر کند.
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, mergeConfig, type Plugin } from "vite";
+import baseConfigExport from "./vite.config.ts";
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = process.env.EITAA_SHELL_ROOT
@@ -26,8 +28,11 @@ function eitaaTransportAliasPlugin(): Plugin {
     async resolveId(source, importer, options) {
       if (!importer || source.startsWith("\0")) return null;
       if (source === TRANSPORT_ENTRY) return null;
+      // جلوگیری از حلقه روی مسیرهایی که داخل خود packages/ هستند
+      if (importer.replace(/\\/g, "/").startsWith(path.join(REPO_ROOT, "packages").replace(/\\/g, "/"))) {
+        return null;
+      }
 
-      // فقط وقتی فایل واردشده مربوط به api/gramjs یا connector است
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
       const id = resolved?.id?.replace(/\\/g, "/");
       if (
@@ -45,9 +50,7 @@ function eitaaTransportAliasPlugin(): Plugin {
 }
 
 export default defineConfig(async (env) => {
-  const baseModule = await import(path.join(TG_ROOT, "vite.config.ts"));
-  const baseConfigFn = baseModule.default;
-  const baseConfig = typeof baseConfigFn === "function" ? await baseConfigFn(env) : baseConfigFn;
+  const baseConfig = typeof baseConfigExport === "function" ? await baseConfigExport(env) : baseConfigExport;
 
   return mergeConfig(baseConfig, {
     root: TG_ROOT,
