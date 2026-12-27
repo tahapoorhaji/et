@@ -1,0 +1,9 @@
+name = "eitaa-shell-edge-reactions"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+# Bind your Iran-accessible custom domain in the Cloudflare Dashboard (Workers -> Triggers -> Custom Domains)
+[[d1_databases]]
+binding = "DB"
+database_name = "eitaa_reactions"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

@@ -1,0 +1,78 @@
+name: CipherGap Upstream Sync & Security Diff Gate
+
+on:
+  schedule:
+    # Runs automatically every 3 days at 08:00 UTC
+    - cron: '0 8 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  check-and-stage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: '22'
+
+      - name: Check upstream CipherGap & run security diff audit
+        id: check
+        continue-on-error: true
+        run: |
+          node scripts/sync-upstream.mjs --check-only --json --report-out /tmp/upstream-audit.md > /tmp/upstream-summary.json
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+          node -e '
+            const s = JSON.parse(require("fs").readFileSync("/tmp/upstream-summary.json", "utf8"));
+            const fs = require("fs");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,
+              `has_updates=${s.hasUpdates}\nblocked=${s.hasCriticalFailure}\n`);
+          '
+
+      - name: Stage update branch and run compatibility tests
+        if: steps.check.outputs.has_updates == 'true' && steps.check.outputs.blocked != 'true'
+        id: stage
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node scripts/sync-upstream.mjs --apply --report-out /tmp/upstream-audit.md
+          BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          git add vendor/ciphergap upstream.lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(vendor): stage CipherGap upstream sync ($BRANCH)"
+            git push --force-with-lease origin "$BRANCH"
+          fi
+
+      - name: Open human-reviewed Pull Request (NEVER auto-merges)
+        if: steps.stage.outputs.branch != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="${{ steps.stage.outputs.branch }}"
+          LABELS="$(node -e 'const s=JSON.parse(require("fs").readFileSync("/tmp/upstream-summary.json","utf8")); console.log(s.branches.flatMap(b=>b.labels||[]).filter((v,i,a)=>a.indexOf(v)===i).join(" ") || "[UPSTREAM SYNC]");')"
+          TITLE="chore(upstream): ${LABELS} sync CipherGap (${BRANCH#sync/ciphergap-})"
+          if gh pr view "$BRANCH" >/dev/null 2>&1; then
+            gh pr edit "$BRANCH" --title "$TITLE" --body-file /tmp/upstream-audit.md
+          else
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file /tmp/upstream-audit.md
+          fi
+
+      - name: Fail loudly on critical security diff findings
+        if: steps.check.outputs.blocked == 'true'
+        run: |
+          cat /tmp/upstream-audit.md >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Automated security diff audit flagged critical findings in upstream CipherGap update. Human review required before staging."
+          exit 1

@@ -1,0 +1,71 @@
+{
+  "repository": "https://github.com/alisharify7/CipherGap.git",
+  "githubRepo": "alisharify7/CipherGap",
+  "license": "AGPL-3.0",
+  "licenseWarning": "Upstream alisharify7/CipherGap is AGPL-3.0 (not MIT). Only CipherGap/share/vendor/{noble-pq,qrcode}.js are MIT and jsQR.js is Apache-2.0.",
+  "syncedAt": "2026-12-27T17:30:00Z",
+  "auditReport": "docs/SECURITY_AUDIT_CIPHERGAP.md",
+  "auditVerdict": "PASS_WITH_WARNINGS",
+  "branches": {
+    "main": {
+      "sha": "8ca9b981cf82a5fcdf3fce6ef74c27a1f30d3101",
+      "version": "1.9.0",
+      "tag": "v1.9.0",
+      "mirrorDir": "vendor/ciphergap",
+      "paths": [
+        "CipherGap",
+        "LICENSE",
+        "CHANGELOG.md",
+        "tools/build_extension.py"
+      ]
+    },
+    "android": {
+      "sha": "feff5b6c83e08b032dd202e6b9eb0e7269d7b195",
+      "version": "0.2.0",
+      "tag": null,
+      "mirrorDir": "vendor/ciphergap/android-shell",
+      "paths": [
+        "android",
+        "tools/build_android_assets.py",
+        "CHANGELOG.md"
+      ]
+    }
+  },
+  "integrity": {
+    "CipherGap/share/vendor/noble-pq.js": "9a3529970092c60b8f10518c973a3e36c0f0eb302a0f410319de27c7337c8afd",
+    "CipherGap/share/vendor/jsQR.js": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+    "CipherGap/share/vendor/qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+    "android-shell/android/ciphergap-release-cert.pem": "62eec94b261348313fd379124c7e118ac126878eff5062cfae00ba0edeae9718"
+  },
+  "bridgeContract": {
+    "file": "CipherGap/content/eitaa.js",
+    "requiredTokens": [
+      "#column-center",
+      "[contenteditable=\"true\"][enterkeyhint]",
+      "div[data-mid][data-peer-id][data-timestamp]",
+      "[data-doc-id]",
+      "[data-icon=\"attach\"]",
+      "[data-icon=\"send\"]",
+      "[data-icon=\"document\"]",
+      "cachedFiles",
+      "CGPE"
+    ],
+    "requiredRuntimeMarkers": [
+      "data-ciphergap-ui",
+      "ciphergapDecrypted",
+      "ciphergap-toolbar",
+      "ciphergap-plaintext"
+    ],
+    "runtimeFile": "CipherGap/content/chat_runtime.js"
+  },
+  "telegramTt": {
+    "repository": "https://github.com/Ajaxy/telegram-tt.git",
+    "branch": "master",
+    "sha": "205684bc643666f9b8897a705d88a4b00aa69532",
+    "version": "13.0.8",
+    "nodeVersion": "26",
+    "license": "GPL-3.0-or-later",
+    "entrySeam": "src/api/gramjs/index.ts",
+    "planDoc": "docs/REAL_TELEGRAM_SHELL_PLAN.md"
+  }
+}

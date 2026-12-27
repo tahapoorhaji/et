@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Eitaa Shell</string>
+    <string name="overlay_login">برای اتصال، وارد حساب رسمی ایتا شوید</string>
+    <string name="overlay_explore">اکسپلور ایتا</string>
+    <string name="overlay_call">تماس بومی ایتا</string>
+    <string name="back_to_telegram">بازگشت به تلگرام</string>
+</resources>

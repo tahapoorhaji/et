@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.eitaashell.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.eitaashell.app'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0-phase1'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+        }
+        release {
+            debuggable false
+            minifyEnabled false
+        }
+    }
+
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('generated/shellAssets')]
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.17.1'
+}
+
+tasks.register('prepareShellAssets', Exec) {
+    def tgDist = project.findProperty('tgDist') ?: "${rootProject.projectDir}/../../dist/tg-shell"
+    commandLine 'node', "${rootProject.projectDir}/scripts/prepare-assets.mjs",
+        '--tg-dist', tgDist,
+        '--output', layout.buildDirectory.dir('generated/shellAssets').get().asFile.absolutePath
+}
+
+tasks.named('preBuild').configure {
+    dependsOn 'prepareShellAssets'
+}

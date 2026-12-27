@@ -1,0 +1,56 @@
+/* Telegram-grade RTL Persian Design Tokens (zero remote assets).
+ * Uses Vazirmatn bundled locally inside vendor/ciphergap/CipherGap/assets/fonts/.
+ */
+:root,
+html[data-es-theme="dark"] {
+  --tg-font-fa: "Vazirmatn", "Inter", system-ui, -apple-system, sans-serif;
+  --tg-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --tg-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --tg-duration-fast: 160ms;
+  --tg-duration-med: 260ms;
+
+  /* Telegram Night Palette */
+  --tg-bg: #0e1621;
+  --tg-surface: #17212b;
+  --tg-surface-elevated: #232e3c;
+  --tg-surface-glass: rgba(23, 33, 43, 0.88);
+  --tg-border: rgba(255, 255, 255, 0.08);
+  --tg-text: #f5f7fa;
+  --tg-text-secondary: #8ea0b5;
+  --tg-accent: #5288c1;
+  --tg-accent-strong: #3d98f2;
+  --tg-accent-soft: rgba(82, 136, 193, 0.18);
+  --tg-bubble-in: #182533;
+  --tg-bubble-out: #2b5278;
+  --tg-success: #46c46e;
+  --tg-warning: #f5a623;
+  --tg-danger: #ef5350;
+  --tg-story-ring: linear-gradient(135deg, #34d399 0%, #3b82f6 50%, #a855f7 100%);
+  --tg-story-seen: rgba(142, 160, 181, 0.35);
+  --tg-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.45);
+  --tg-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --tg-radius-lg: 20px;
+  --tg-radius-md: 14px;
+  --tg-radius-pill: 999px;
+}
+
+html[data-es-theme="light"] {
+  --tg-bg: #eef2f6;
+  --tg-surface: #ffffff;
+  --tg-surface-elevated: #f4f7fa;
+  --tg-surface-glass: rgba(255, 255, 255, 0.9);
+  --tg-border: rgba(15, 23, 42, 0.08);
+  --tg-text: #0f172a;
+  --tg-text-secondary: #64748b;
+  --tg-accent: #3390ec;
+  --tg-accent-strong: #1e7ae0;
+  --tg-accent-soft: rgba(51, 144, 236, 0.12);
+  --tg-bubble-in: #ffffff;
+  --tg-bubble-out: #effdde;
+  --tg-success: #22c55e;
+  --tg-warning: #d97706;
+  --tg-danger: #dc2626;
+  --tg-story-seen: rgba(100, 116, 139, 0.3);
+  --tg-shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.16);
+  --tg-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+}

@@ -1,0 +1,105 @@
+name: Build Eitaa Telegram Shell Android APK (Cloud)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # SHA دقیق و تاییدشده Ajaxy/telegram-tt (نسخه 13.0.8 - GPL-3.0-or-later)
+  TELEGRAM_TT_REPO: https://github.com/Ajaxy/telegram-tt.git
+  TELEGRAM_TT_SHA: 205684bc643666f9b8897a705d88a4b00aa69532
+  NODE_VERSION: '26'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout eitaa-shell repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js (matches telegram-tt .node-version)
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Run lightweight unit tests (core-guard, bridge, transport, stealth)
+        run: node --test tests/*.test.js
+
+      - name: Checkout pinned Ajaxy/telegram-tt (Zero-Touch, shallow)
+        run: |
+          mkdir -p vendor/telegram-tt
+          git -C vendor/telegram-tt init
+          git -C vendor/telegram-tt remote add origin "$TELEGRAM_TT_REPO"
+          git -C vendor/telegram-tt fetch --depth 1 origin "$TELEGRAM_TT_SHA"
+          git -C vendor/telegram-tt checkout --detach FETCH_HEAD
+
+      - name: Install telegram-tt dependencies (cloud runner only)
+        working-directory: vendor/telegram-tt
+        run: npm ci --no-audit --no-fund
+
+      - name: Build real Telegram Web A UI with Eitaa Transport Bridge
+        env:
+          APP_ENV: production
+          NODE_OPTIONS: --max-old-space-size=4096
+          EITAA_SHELL_ROOT: ${{ github.workspace }}
+        run: |
+          cp apps/tg-shell/vite.eitaa.config.ts vendor/telegram-tt/.vite.eitaa.config.ts
+          (cd vendor/telegram-tt && npx vite build --config .vite.eitaa.config.ts --mode production)
+          rm -f vendor/telegram-tt/.vite.eitaa.config.ts
+
+      - name: Verify CipherGap integrity hashes + prepare dual-WebView Android assets
+        run: |
+          node -e '
+            const fs = require("fs"), crypto = require("crypto"), path = require("path");
+            const lock = JSON.parse(fs.readFileSync("upstream.lock.json", "utf8"));
+            for (const [rel, expected] of Object.entries(lock.integrity)) {
+              const p = path.join("vendor/ciphergap", rel);
+              const raw = fs.readFileSync(p);
+              const actual = rel.endsWith(".pem")
+                ? crypto.createHash("sha256").update(Buffer.from(raw.toString("utf8").split(/\r?\n/).filter(l => !l.startsWith("---")).join(""), "base64")).digest("hex")
+                : crypto.createHash("sha256").update(raw).digest("hex");
+              if (actual.toLowerCase() !== expected.toLowerCase()) throw new Error("Integrity mismatch: " + rel);
+            }
+            console.log("All vendor/ciphergap integrity hashes VERIFIED.");
+          '
+          node apps/android/scripts/prepare-assets.mjs \
+            --tg-dist dist/tg-shell \
+            --output apps/android/app/build/generated/shellAssets
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK (API 36)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - name: Setup Gradle 8.13 (no committed wrapper jar required)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Assemble signed debug APK (installable on Android phones)
+        working-directory: apps/android
+        run: gradle :app:assembleDebug -PtgDist="${{ github.workspace }}/dist/tg-shell" --no-daemon
+
+      - name: Upload installable Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eitaa-telegram-shell-debug-apk
+          path: apps/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

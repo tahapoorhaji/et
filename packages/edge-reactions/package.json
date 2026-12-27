@@ -1,0 +1,10 @@
+{
+  "name": "@eitaa-shell/edge-reactions",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/worker.js",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "d1:migrate": "wrangler d1 execute eitaa_reactions --remote --file=./migrations/0001_init.sql"
+  }
+}

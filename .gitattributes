@@ -1,0 +1,10 @@
+* text=auto eol=lf
+vendor/ciphergap/** -text
+*.png binary
+*.jpg binary
+*.webp binary
+*.gif binary
+*.webm binary
+*.woff2 binary
+*.jar binary
+*.zip binary

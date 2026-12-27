@@ -1,0 +1,100 @@
+{
+  "manifest_version": 3,
+  "name": "CipherGap",
+  "version": "1.9.0",
+  "description": "Client-side encrypted messages and files for Bale, Eitaa, Telegram Web A, Rubika and Soroush Plus.",
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://web.bale.ai/*",
+    "https://web.eitaa.com/*",
+    "https://web.telegram.org/a/*",
+    "https://web.rubika.ir/*",
+    "https://web.splus.ir/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.bale.ai/*",
+        "https://web.eitaa.com/*",
+        "https://web.telegram.org/a/*",
+        "https://web.rubika.ir/*",
+        "https://web.splus.ir/*"
+      ],
+      "js": [
+        "content/main_world_bridge.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://web.bale.ai/*",
+        "https://web.eitaa.com/*",
+        "https://web.telegram.org/a/*",
+        "https://web.rubika.ir/*",
+        "https://web.splus.ir/*"
+      ],
+      "css": [
+        "share/theme.css",
+        "share/file_viewer.css",
+        "share/exchange_ui.css",
+        "share/chat_ui.css"
+      ],
+      "js": [
+        "share/namespace.js",
+        "share/config.js",
+        "share/translations.js",
+        "share/i18n.js",
+        "share/encoding.js",
+        "share/keyring.js",
+        "share/vault.js",
+        "share/crypto.js",
+        "share/file_crypto.js",
+        "share/chat_ui.js",
+        "share/file_viewer.js",
+        "share/stickers.js",
+        "share/vendor/noble-pq.js",
+        "share/post_quantum.js",
+        "share/dh_crypto.js",
+        "share/protocol.js",
+        "share/group_protocol.js",
+        "share/exchange_ui.js",
+        "share/messenger_adapter.js",
+        "content/utils.js",
+        "content/storage.js",
+        "content/key_exchange.js",
+        "content/group.js",
+        "content/bale.js",
+        "content/eitaa.js",
+        "content/telegram.js",
+        "content/splus.js",
+        "content/rubika.js",
+        "content/chat_runtime.js",
+        "content/messenger.js",
+        "content/observer.js",
+        "content/content.js"
+      ]
+    }
+  ],
+  "action": {
+    "default_title": "CipherGap",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png"
+    },
+    "default_popup": "popup/popup.html"
+  }
+}

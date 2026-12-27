@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CipherGap</title>
+<link href="../share/theme.css" rel="stylesheet"/>
+<link href="style.css" rel="stylesheet"/>
+<script src="../share/namespace.js"></script>
+<script src="../share/config.js"></script>
+<script src="../share/translations.js"></script>
+<script src="../share/i18n.js"></script>
+<script src="../share/protocol.js"></script>
+<script src="../share/encoding.js"></script>
+<script src="../share/keyring.js"></script>
+<script src="../share/vault.js"></script>
+<script src="../share/key_transfer.js"></script>
+<script src="../share/vendor/qrcode.js"></script>
+<script src="../share/vendor/jsQR.js"></script>
+<script src="./popup.js" type="module"></script>
+</head>
+<body>
+<div class="lock-screen" id="lockScreen" hidden role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+<img src="../assets/ciphergap.svg" width="56" height="56" alt=""/>
+<h2 id="lockTitle">CipherGap is locked</h2>
+<p class="supporting-text">Enter your app lock passphrase to use your chat keys.</p>
+<form id="unlockForm" autocomplete="off">
+<input id="unlockPassphrase" type="password" autocomplete="current-password" aria-label="App lock passphrase" placeholder="Passphrase">
+<p class="field-error" id="unlockError" role="alert" hidden></p>
+<button class="primary-btn" id="unlockBtn" type="submit">Unlock</button>
+</form>
+</div>
+<main aria-labelledby="appTitle" class="app">
+<header class="topbar">
+<div class="brand">
+<div aria-hidden="true" class="brand-logo"><img src="../assets/ciphergap.svg" width="42" height="42" alt=""/></div>
+<div>
+<h1 class="brand-title" id="appTitle">
+                        CipherGap
+                    </h1>
+<p class="brand-subtitle">PRIVATE CONVERSATIONS</p>
+</div>
+</div>
+<select id="languageSelect" aria-label="Language"><option value="fa">فارسی</option><option value="en">English</option></select>
+<button aria-label="Switch to dark theme" class="theme-toggle" id="themeToggle" title="Switch to dark theme" type="button">
+<svg aria-hidden="true" class="theme-icon theme-icon-moon" viewbox="0 0 24 24">
+<path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path>
+</svg>
+<svg aria-hidden="true" class="theme-icon theme-icon-sun" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="3.5"></circle>
+<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+</svg>
+</button>
+</header>
+<section aria-labelledby="contextHeading" class="chat-context-strip">
+<div class="chat-context-copy">
+<h2 class="sr-only" id="contextHeading">
+                    Current chat
+                </h2>
+<p aria-describedby="chatHint chatIdAccessible" class="chat-name" dir="auto" id="siteName">
+                    Checking the active tab…
+                </p>
+<p class="chat-context-hint" id="chatHint">
+                    Looking for an open supported conversation.
+                </p>
+<span class="sr-only" id="chatIdAccessible"></span>
+</div>
+<span class="context-badge" id="contextBadge">
+                Checking
+            </span>
+</section><nav aria-label="CipherGap sections" class="navigation" role="tablist">
+<button aria-controls="page-security" aria-selected="true" data-page="security" id="nav-security" role="tab" tabindex="0" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/></svg><span>Security</span></button>
+<button aria-controls="page-files" aria-selected="false" data-page="files" id="nav-files" role="tab" tabindex="-1" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z M14 2v5h5 M9 12h6 M9 16h6"/></svg><span>Files</span></button>
+<button aria-controls="page-transfer" aria-selected="false" data-page="transfer" id="nav-transfer" role="tab" tabindex="-1" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4 M20 17H4m4-4-4 4 4 4"/></svg><span>Transfer</span></button>
+<button aria-controls="page-settings" aria-selected="false" data-page="settings" id="nav-settings" role="tab" tabindex="-1" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6"/></svg><span>Settings</span></button>
+<button aria-controls="page-help" aria-selected="false" data-page="help" id="nav-help" role="tab" tabindex="-1" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4 M12 16v1"/></svg><span>About</span></button>
+</nav>
+<p id="pauseNotice" role="status" hidden class="pause-notice">CipherGap is paused. Enable it in Settings to continue.</p>
+<section aria-labelledby="nav-security" class="page" id="page-security" role="tabpanel"><section aria-labelledby="securityHeading" class="glass-card security-card" data-view="loading" id="securityCard">
+<div class="security-card-header">
+<h2 id="securityHeading" tabindex="-1">
+                    Chat security
+                </h2>
+<span class="trust-badge" data-tone="neutral" id="keyTrustBadge">
+                    Checking
+                </span>
+</div>
+<div class="security-view" data-security-view="loading" id="loadingPanel">
+<h3 data-view-heading="" tabindex="-1">Checking this chat…</h3>
+<p>Reading the saved security state for this conversation.</p>
+</div>
+<div class="security-view" data-security-view="unsupported" hidden="" id="unsupportedPanel">
+<h3 data-view-heading="" tabindex="-1">Open a supported messenger</h3>
+<p id="unsupportedDescription">Open a supported chat, then reopen this popup.</p>
+</div>
+<div class="security-view" data-security-view="no-chat" hidden="" id="noChatPanel">
+<h3 data-view-heading="" tabindex="-1">Choose a chat</h3>
+<p>Select a conversation in the current messenger, then reopen CipherGap to manage security for that chat.</p>
+</div>
+<div class="security-view" data-security-view="error" hidden="" id="errorPanel">
+<h3 data-view-heading="" tabindex="-1">Could not read this chat</h3>
+<p id="errorDescription">Refresh the messenger and try opening CipherGap again.</p>
+</div>
+<div class="security-view" data-security-view="no-key" hidden="" id="noKeyPanel">
+<h3 data-view-heading="" tabindex="-1">This chat is not protected</h3>
+<p>Set up a unique key with your partner, then compare the verification code.</p>
+</div>
+<div class="security-view" data-security-view="waiting" hidden="" id="waitingPanel">
+<h3 data-view-heading="" tabindex="-1">Request sent</h3>
+<p>Waiting for your partner to accept the secure key exchange.</p>
+</div>
+<div class="security-view incoming-panel" data-security-view="incoming" hidden="" id="incomingPanel">
+<h3 data-view-heading="" tabindex="-1">Your partner sent a request</h3>
+<p>Accept only if you expected this key exchange.</p>
+<p id="incomingExchangeMode"></p>
+<div class="fingerprint-summary">
+<span class="field-caption">Proposed fingerprint</span>
+<code dir="ltr" id="incomingFingerprint">Not available yet</code>
+</div>
+</div>
+<div class="security-view sas-panel" data-security-view="sas" hidden="" id="sasPanel">
+<h3 data-view-heading="" tabindex="-1">Compare verification codes</h3>
+<p>Confirm over a voice call that your partner sees the same verification code.</p>
+<span class="field-caption">Verification code</span>
+<code aria-hidden="true" class="sas-code" dir="ltr" id="sasCode">
+                    ——— ———
+                </code>
+<span class="sr-only" id="sasCodeAccessible">
+                    SAS verification code unavailable
+                </span>
+<div class="sas-fingerprint" dir="ltr" hidden="" id="sasFingerprint"></div>
+<div class="sas-warning" hidden="" id="sasWarning">
+<strong>Fingerprint changed.</strong>
+                    This could be a new device or an interception attempt. Verify before sending sensitive messages.
+                </div>
+</div>
+<div class="security-view" data-security-view="changed" hidden="" id="changedPanel">
+<h3 data-view-heading="" tabindex="-1">Partner fingerprint changed</h3>
+<p>The partner identity for this chat is different. Exchange again and compare the new code before continuing.</p>
+</div>
+<div class="security-view" data-security-view="unverified" hidden="" id="unverifiedPanel">
+<h3 data-view-heading="" tabindex="-1">Key saved, identity unverified</h3>
+<p>Messages can be encrypted, but your partner’s identity has not been verified. Exchange again to compare a code.</p>
+</div>
+<div class="security-view verified-view" data-security-view="verified" hidden="" id="verifiedPanel">
+<h3 data-view-heading="" tabindex="-1">This chat is protected</h3>
+<p id="verifiedDescription">The key and partner fingerprint have been verified.</p>
+</div>
+<div class="security-view" data-security-view="expired" hidden="" id="staleWarning">
+<h3 data-view-heading="" tabindex="-1">Exchange expired</h3>
+<p>The previous request did not finish in time. It was safely removed, so you can try again.</p>
+</div>
+<ol aria-label="Secure chat setup progress" class="exchange-progress" hidden="" id="exchangeProgress" role="list">
+<li data-progress-step="request">
+<span aria-hidden="true" class="step-marker">1</span>
+<span class="step-label">Request</span>
+</li>
+<li data-progress-step="compare">
+<span aria-hidden="true" class="step-marker">2</span>
+<span class="step-label">Compare code</span>
+</li>
+<li data-progress-step="protected">
+<span aria-hidden="true" class="step-marker">3</span>
+<span class="step-label">Protected</span>
+</li>
+</ol>
+
+</section><div class="security-actions" id="securityActions">
+<button class="primary-btn" hidden="" id="exchangeBtn" type="button">Set up secure chat</button>
+<button class="primary-btn" hidden="" id="resumeSasBtn" type="button">Resume verification</button>
+<button class="primary-btn" hidden="" id="acceptExchangeBtn" type="button">Accept request</button>
+<button class="secondary-btn" hidden="" id="declineExchangeBtn" type="button">Decline</button>
+<button class="primary-btn success-btn" hidden="" id="sasVerifiedBtn" type="button">Codes match — verify</button>
+<button class="danger-outline-btn" hidden="" id="sasMismatchBtn" type="button">Codes don’t match</button>
+<button class="tertiary-btn" hidden="" id="sasDismissBtn" type="button">Verify later</button>
+<button class="secondary-btn" hidden="" id="cancelExchangeBtn" type="button">Cancel request</button>
+<button class="tertiary-btn" hidden="" id="staleDismissBtn" type="button">Dismiss</button>
+</div><section class="glass-card group-card" id="groupCard"><h3>Group chat</h3>
+<p class="supporting-text">In a group, one person creates the group key. Members join from the invitation in the chat and the creator approves each person.</p>
+<p class="supporting-text" id="groupStatus"></p>
+<button class="secondary-btn" id="startGroupBtn" type="button">Create group invitation</button>
+<button class="secondary-btn" id="cancelGroupBtn" type="button" hidden>Cancel invitation</button>
+<div class="group-members" id="groupMembers" hidden></div>
+<button class="secondary-btn" id="rotateGroupBtn" type="button" hidden>Rotate group key</button>
+</section>
+<div class="quick-guide"><span class="eyebrow">YOUR NEXT MESSAGE</span><h2>Write. Encrypt. Send.</h2><p>Use <strong>Encrypt</strong> in the chat’s CipherGap controls. Only that button encrypts your text.</p><button class="text-link" data-go-page="files" type="button">Send a secure attachment <span aria-hidden="true">↗</span></button></div></section><section aria-labelledby="nav-files" class="page" hidden="" id="page-files" role="tabpanel"><div class="page-heading"><span class="eyebrow">BEYOND WORDS</span><h2>Share files privately.</h2><p>Documents, photos and voice files. Encrypted in your browser before your messenger receives them.</p></div>
+<section class="file-hero"><div aria-hidden="true" class="file-symbol">↗</div><h3>Choose. Encrypt. Share.</h3><p>Choose files and confirm in your messenger’s attachment preview.</p><button class="primary-btn" disabled="" id="chooseFilesBtn" type="button">Choose secure files</button><span class="supporting-text" id="fileKeyHint">Set up a chat key first.</span></section>
+<section class="glass-card"><label class="auto-decrypt-row" for="autoFilesToggle"><span class="auto-decrypt-info"><span class="auto-decrypt-title" id="autoFilesTitle">Receive files automatically</span><span class="auto-decrypt-sub" id="autoFilesDescription">Download and decrypt newly received attachments in this chat. Up to 100 MB per file.</span></span><span class="toggle-switch"><input aria-describedby="autoFilesDescription" aria-labelledby="autoFilesTitle" class="toggle-input" disabled="" id="autoFilesToggle" type="checkbox"/><span aria-hidden="true" class="toggle-slider"></span></span></label></section>
+<p class="footnote">Your partner needs the same chat key. Decrypt & view opens images, audio and video here. Download saves the original file. You can also choose a downloaded .cgpe file.</p></section><section aria-labelledby="nav-settings" class="page" hidden="" id="page-settings" role="tabpanel"><div class="page-heading"><span class="eyebrow">MAKE IT YOURS</span><h2>Chat settings</h2><p>These controls apply to the current conversation.</p></div><section class="glass-card"><label class="auto-decrypt-row" for="enabledToggle"><span class="auto-decrypt-info"><span class="auto-decrypt-title">CipherGap enabled</span><span class="auto-decrypt-sub">Pause encryption and decryption everywhere without deleting keys.</span></span><span class="toggle-switch"><input id="enabledToggle" class="toggle-input" type="checkbox" checked><span class="toggle-slider" aria-hidden="true"></span></span></label></section>
+<section class="glass-card"><label class="auto-decrypt-row" for="chatEnabledToggle"><span class="auto-decrypt-info"><span class="auto-decrypt-title">Enabled in this chat</span><span class="auto-decrypt-sub">Pause only this conversation. Your saved key is kept.</span></span><span class="toggle-switch"><input id="chatEnabledToggle" class="toggle-input" type="checkbox" checked disabled><span class="toggle-slider" aria-hidden="true"></span></span></label></section><section class="glass-card privacy-card" id="privacyCard"><h3>Privacy &amp; security</h3>
+<label class="auto-decrypt-row" for="forwardSecrecyToggle"><span class="auto-decrypt-info"><span class="auto-decrypt-title" id="forwardSecrecyTitle">Forward secrecy for new keys</span><span class="auto-decrypt-sub" id="forwardSecrecyDescription">New chat keys ratchet daily. Keys older than the window below are deleted, so a stolen key cannot open old messages.</span></span><span class="toggle-switch"><input aria-describedby="forwardSecrecyDescription" aria-labelledby="forwardSecrecyTitle" class="toggle-input" id="forwardSecrecyToggle" type="checkbox" checked><span aria-hidden="true" class="toggle-slider"></span></span></label>
+<label class="auto-decrypt-row" for="previewSendToggle"><span class="auto-decrypt-info"><span class="auto-decrypt-title" id="previewSendTitle">Review before sending</span><span class="auto-decrypt-sub" id="previewSendDescription">Show your message and the ciphertext before each encrypted send.</span></span><span class="toggle-switch"><input aria-describedby="previewSendDescription" aria-labelledby="previewSendTitle" class="toggle-input" id="previewSendToggle" type="checkbox"><span aria-hidden="true" class="toggle-slider"></span></span></label>
+<label class="field-caption" for="retentionSelect">Keep older messages readable for</label>
+<select id="retentionSelect"><option value="1">1 day</option><option value="3">3 days</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option></select>
+<p class="supporting-text" id="chatForwardSecrecyStatus" hidden></p>
+<button class="secondary-btn" id="enableChatForwardSecrecyBtn" type="button" hidden>Enable forward secrecy for this chat</button>
+<p class="supporting-text">Self-destructing messages: use the timer button in the chat's CipherGap controls. Expiry is enforced by CipherGap on each device; it cannot stop screenshots.</p>
+<hr>
+<h3 id="appLockHeading">App lock</h3>
+<p class="supporting-text" id="appLockDescription">Encrypt your saved chat keys with a passphrase. CipherGap locks after inactivity and when the browser closes.</p>
+<div id="appLockOff">
+<input id="lockPassphraseNew" type="password" autocomplete="new-password" aria-label="New app lock passphrase" placeholder="New passphrase (at least 6 characters)">
+<input id="lockPassphraseConfirm" type="password" autocomplete="new-password" aria-label="Repeat app lock passphrase" placeholder="Repeat passphrase">
+<label class="field-caption" for="autolockSelect">Lock after</label>
+<select id="autolockSelect"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15" selected>15 minutes</option><option value="60">1 hour</option><option value="0">Only when the browser closes</option></select>
+<button class="primary-btn" id="enableAppLockBtn" type="button">Turn on app lock</button>
+</div>
+<div id="appLockOn" hidden>
+<label class="field-caption" for="autolockSelectOn">Lock after</label>
+<select id="autolockSelectOn"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option><option value="0">Only when the browser closes</option></select>
+<button class="secondary-btn" id="lockNowBtn" type="button">Lock now</button>
+<input id="lockPassphraseOff" type="password" autocomplete="current-password" aria-label="Current app lock passphrase" placeholder="Current passphrase">
+<button class="secondary-btn" id="disableAppLockBtn" type="button">Turn off app lock</button>
+</div>
+<p class="supporting-text">A forgotten passphrase cannot be recovered. Restore keys from an encrypted backup if that happens.</p>
+</section>
+<section class="glass-card auto-decrypt-card" hidden="" id="autoDecryptCard">
+<label class="auto-decrypt-row" for="autoDecryptToggle">
+<span class="auto-decrypt-info">
+<span class="auto-decrypt-title" id="autoDecryptTitle">Automatic message decryption</span>
+<span class="auto-decrypt-sub" id="autoDecryptDescription">Decrypt incoming messages automatically in this chat.</span>
+</span>
+<span class="toggle-switch">
+<input aria-describedby="autoDecryptDescription" aria-labelledby="autoDecryptTitle" class="toggle-input" disabled="" id="autoDecryptToggle" type="checkbox"/>
+<span aria-hidden="true" class="toggle-slider"></span>
+</span>
+</label>
+</section><details class="glass-card disclosure-card" hidden="" id="manageKeyDetails" open="">
+<summary>Key &amp; partner identity</summary>
+<div class="disclosure-content">
+<div class="fingerprint-group" hidden="" id="fingerprintGroup">
+<span class="field-caption">Partner fingerprint</span>
+<code dir="ltr" id="currentFingerprint"></code>
+<p class="old-fingerprint" hidden="" id="oldFingerprint"></p>
+</div>
+<dl class="key-lifecycle" hidden="" id="keyLifecycle"></dl>
+<div class="key-material" hidden="" id="keyMaterial">
+<div class="key-value-row">
+<div class="key-value-copy">
+<span class="field-caption">Saved key</span>
+<code aria-hidden="true" class="saved-key" dir="ltr" id="savedKey"></code>
+<span class="sr-only" id="savedKeyAccessible">
+                                Encryption key hidden
+                            </span>
+</div>
+<div class="key-actions">
+<button aria-pressed="false" class="icon-text-btn" disabled="" id="revealKeyBtn" type="button">
+                                Reveal
+                            </button>
+<button class="icon-text-btn" disabled="" id="copyKeyBtn" type="button">
+                                Copy
+                            </button>
+</div>
+</div>
+<div class="manage-key-actions">
+<button class="secondary-btn" id="replaceKeyBtn" type="button">Replace key</button>
+<button class="danger-btn" disabled="" id="clearKeyBtn" type="button">Clear key</button>
+</div>
+</div>
+</div>
+</details><details class="glass-card disclosure-card" hidden="" id="manualKeyDetails">
+<summary>Advanced setup</summary>
+<div class="disclosure-content">
+<p class="supporting-text" id="manualKeyHelp">
+                    Use a long, unique key already shared through a trusted channel. Manual keys remain unverified.
+                </p>
+<form id="manualKeyForm">
+<label class="input-label" for="secretKey">Manual shared key</label>
+<input aria-describedby="manualKeyHelp" aria-errormessage="manualKeyError" autocomplete="new-password" class="input" dir="ltr" disabled="" id="secretKey" name="secretKey" placeholder="Enter a long shared key" spellcheck="false" type="password"/>
+<p class="input-error" hidden="" id="manualKeyError"></p>
+<button class="secondary-btn full-width-btn" disabled="" id="saveBtn" type="submit">Save manual key</button>
+</form>
+<button class="secondary-btn full-width-btn" disabled id="legacyExchangeBtn" type="button">Start legacy key exchange</button>
+</div>
+</details></section><section aria-labelledby="nav-transfer" class="page" hidden id="page-transfer" role="tabpanel">
+<div class="page-heading"><span class="eyebrow">TAKE YOUR KEYS WITH YOU</span><h2>Transfer &amp; backup</h2><p>Move your settings to another device, or share one key with your partner.</p></div>
+<section class="glass-card transfer-card"><h3>Encrypted backup</h3><p class="supporting-text">Full backups contain all saved chat keys and preferences. Chat backups contain only this conversation. Keep the password separately.</p>
+<label class="input-label" for="backupPassword">Backup password (at least 10 characters)</label><input class="input" id="backupPassword" type="password" autocomplete="new-password" minlength="10" maxlength="1024" dir="auto">
+<div class="button-row"><button class="primary-btn" id="exportAllBtn" type="button">Export everything</button><button class="secondary-btn" id="exportChatBtn" type="button" disabled>Export this chat</button></div>
+</section>
+<section class="glass-card transfer-card"><h3>Import a backup</h3><p class="supporting-text">Review before importing. Existing unrelated chats are kept. Active exchanges must finish first.</p>
+<label class="input-label" for="importTarget">Import destination</label><select class="input" id="importTarget"><option value="restore">Restore to original chats (my device)</option><option value="current">Use key in current chat (partner)</option></select>
+<button class="secondary-btn full-width-btn" id="importBackupBtn" type="button">Choose encrypted backup</button><input type="file" id="backupFileInput" accept=".ciphergap,.json,application/json" hidden>
+</section>
+<section class="glass-card transfer-card"><h3>Share a key with QR</h3><p class="supporting-text">Anyone who scans this QR gets your chat key. Show it privately. Imported shared keys remain unverified.</p>
+<div class="button-row"><button class="secondary-btn" id="shareQrBtn" type="button" disabled>Show key QR</button><button class="secondary-btn" id="scanQrBtn" type="button" disabled>Scan with camera</button></div>
+<button class="tertiary-btn full-width-btn" id="readQrImageBtn" type="button" disabled>Read QR image</button><input type="file" accept="image/png,image/jpeg,image/webp" id="qrImageInput" hidden>
+<details><summary>Paste scanned key</summary><label class="sr-only" for="qrTextInput">Scanned CipherGap key</label><textarea class="input" id="qrTextInput" dir="ltr" translate="no" spellcheck="false" placeholder="ciphergap-key:1:…"></textarea><button class="secondary-btn full-width-btn" id="importQrTextBtn" type="button" disabled>Import into current chat</button></details>
+</section>
+</section><section aria-labelledby="nav-help" class="page" hidden="" id="page-help" role="tabpanel"><div class="page-heading"><span class="eyebrow">A LITTLE HELP</span><h2>Private, step by step.</h2><p>Both people need CipherGap in the same supported web messenger.</p></div><ol class="guide-steps"><li><span>01</span><div><h3>Connect with your partner</h3><p>Start from Security. Your partner accepts in the chat. Requests and verification codes expire after 15 minutes.</p></div></li><li><span>02</span><div><h3>Compare the six digits</h3><p>Compare over a trusted call or in person, then verify on both sides. A code in the chat alone does not verify identity.</p></div></li><li><span>03</span><div><h3>Send something private</h3><p>Use Encrypt for text or Secure files for attachments. The messenger’s ordinary send button sends ordinary text.</p></div></li></ol><details class="glass-card disclosure-card about-card" id="aboutDetails" open="">
+<summary>About &amp; compatibility</summary>
+<div class="disclosure-content about-content">
+<nav class="project-links" aria-label="CipherGap links"><a href="https://alisharify7.github.io/CipherGap/" target="_blank" rel="noopener noreferrer">Website</a><a href="https://github.com/alisharify7/CipherGap" target="_blank" rel="noopener noreferrer">GitHub repository</a></nav><div class="compatibility-list" id="compatibilityList"></div>
+<p class="roadmap-copy" id="roadmapCopy"></p>
+<div class="about-meta">
+<span aria-label="CipherGap version" class="version" id="versionNumber">v—</span>
+<span>
+                        Made by
+                        <a href="https://ali-sharify.ir" rel="noopener noreferrer" target="_blank">Ali Sharify</a>
+</span>
+</div>
+</div>
+</details></section><div aria-atomic="true" aria-live="polite" class="status" data-empty="true" data-tone="neutral" id="status" role="status">
+<span aria-hidden="true" class="status-icon" id="statusIcon">•</span>
+<span id="statusText"></span>
+</div><footer class="app-footer"><span><i aria-hidden="true"></i>On-device encryption</span><a href="https://www.coffeete.ir/alisharify7" target="_blank" rel="noopener noreferrer">Support CipherGap</a></footer></main>
+<dialog aria-describedby="confirmationMessage" aria-labelledby="confirmationTitle" class="confirmation-dialog" id="confirmationDialog">
+<form method="dialog">
+<h2 id="confirmationTitle">Confirm action</h2>
+<p id="confirmationMessage"></p>
+<div class="button-row dialog-actions">
+<button class="secondary-btn" id="confirmationCancelBtn" type="submit" value="cancel">Cancel</button>
+<button class="danger-solid-btn" id="confirmationActionBtn" type="submit" value="confirm">Confirm</button>
+</div>
+</form>
+</dialog>
+<dialog id="qrDialog" class="confirmation-dialog qr-dialog" aria-labelledby="qrTitle"><h2 id="qrTitle">Chat key QR</h2><p>Anyone who scans this QR gets your chat key.</p><canvas id="keyQrCanvas" role="img" aria-label="QR containing the chat key"></canvas><button class="secondary-btn" id="saveQrBtn" type="button">Save QR image</button><form method="dialog"><button class="tertiary-btn full-width-btn">Close</button></form></dialog>
+<dialog id="scannerDialog" class="confirmation-dialog qr-dialog" aria-labelledby="scannerTitle"><h2 id="scannerTitle">Scan your partner’s key</h2><video id="qrVideo" autoplay playsinline muted></video><p id="scannerStatus" role="status">Point the camera at a CipherGap key QR.</p><form method="dialog"><button class="secondary-btn full-width-btn">Close</button></form></dialog>
+</body>
+</html>

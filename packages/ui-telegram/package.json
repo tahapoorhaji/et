@@ -1,0 +1,11 @@
+{
+  "name": "@eitaa-shell/ui-telegram",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./tokens.css": "./src/tokens.css",
+    "./telegram-shell.css": "./src/telegram-shell.css"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "eitaa-telegram-shell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Modular Persian-first (RTL) Telegram-grade Enhancement Shell & Plugin Client on top of Eitaa Web using an isolated, zero-touch CipherGap foundation.",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "sync:check": "node scripts/sync-upstream.mjs --check-only",
+    "sync:apply": "node scripts/sync-upstream.mjs --apply",
+    "build:extension:chrome": "node apps/extension/scripts/build.mjs --target chrome",
+    "build:extension:firefox": "node apps/extension/scripts/build.mjs --target firefox",
+    "build:android:assets": "node apps/android/scripts/prepare-assets.mjs"
+  },
+  "workspaces": [
+    "packages/*",
+    "packages/plugins/*"
+  ]
+}
