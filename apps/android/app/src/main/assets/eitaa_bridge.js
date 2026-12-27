@@ -185,14 +185,30 @@
   };
 
   // مشاهده منفعلانه تغییر وضعیت لاگین (بدون polling تهاجمی)
-  const observer = new MutationObserver(() => emitAuthIfChanged());
+  function startBridge() {
+    try {
+      const auth = detectAuthState();
+      lastAuthState = auth;
+      sendToNative({ type: "event", event: "bridge_ready", authenticated: auth });
+      sendToNative({ type: "event", event: "auth_state", authenticated: auth });
+      const observer = new MutationObserver(() => {
+        try { emitAuthIfChanged(); } catch { /* نادیده‌گرفتن خطای observer */ }
+      });
+      if (document.body) {
+        observer.observe(document.body, { childList: true, subtree: true });
+      }
+    } catch (err) {
+      sendToNative({
+        type: "event",
+        event: "bridge_error",
+        message: String(err?.message || err || "bridge init failed").slice(0, 200),
+      });
+    }
+  }
+
   if (document.body) {
-    observer.observe(document.body, { childList: true, subtree: true });
-    emitAuthIfChanged();
+    startBridge();
   } else {
-    document.addEventListener("DOMContentLoaded", () => {
-      observer.observe(document.body, { childList: true, subtree: true });
-      emitAuthIfChanged();
-    }, { once: true });
+    document.addEventListener("DOMContentLoaded", startBridge, { once: true });
   }
 })();

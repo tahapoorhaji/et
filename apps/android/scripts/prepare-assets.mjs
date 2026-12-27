@@ -55,8 +55,12 @@ fs.writeFileSync(
     `if (${guard}) {`,
     `  globalThis.CIPHERGAP_MANIFEST = ${JSON.stringify(manifest)};`,
     `  (function(){ const s = document.createElement("style"); s.id = "es-combined-style"; s.textContent = ${JSON.stringify(combinedCss)}; (document.head || document.documentElement).append(s); })();`,
+    `  try {`,
     hostShim,
+    `  } catch (err) { console.error("[ES:hostShim]", err && err.message || err); }`,
+    `  try {`,
     joinFiles(isolatedFiles),
+    `  } catch (err) { console.error("[ES:ciphergap]", err && err.message || err); }`,
     `}`,
   ].join("\n"),
   "utf8"

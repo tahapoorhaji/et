@@ -5,4 +5,12 @@
     <string name="overlay_explore">اکسپلور ایتا</string>
     <string name="overlay_call">تماس بومی ایتا</string>
     <string name="back_to_telegram">بازگشت به تلگرام</string>
+    <string name="show_eitaa">نمایش ایتا</string>
+    <string name="show_telegram">نمایش تلگرام</string>
+    <string name="reload_all">بارگذاری مجدد</string>
+    <string name="copy_logs">کپی لاگ</string>
+    <string name="debug_log_btn">لاگ</string>
+    <string name="close_panel">بستن</string>
+    <string name="loading_title">در حال راه‌اندازی Eitaa Shell...</string>
+    <string name="loading_sub_default">در حال بارگذاری تلگرام و اتصال به نشست ایتا...</string>
 </resources>

@@ -52,9 +52,9 @@ jobs:
           APP_ENV: production
           APP_TITLE: 'Eitaa Shell'
           BASE_URL: 'https://appassets.androidplatform.net/assets/tg'
-          # مقادیر ساختگی فقط برای عبور از بررسی بیلد vite.config.ts در telegram-tt
+          # مقادیر ساختگی غیرصفر فقط برای عبور از بررسی بیلد vite.config.ts در telegram-tt
           # (هیچ اتصال یا استفاده‌ای از سرورهای تلگرام/GramJS وجود ندارد)
-          TELEGRAM_API_ID: '0'
+          TELEGRAM_API_ID: '12345'
           TELEGRAM_API_HASH: '00000000000000000000000000000000'
           NODE_OPTIONS: --max-old-space-size=4096
           EITAA_SHELL_ROOT: ${{ github.workspace }}
@@ -62,6 +62,10 @@ jobs:
           cp apps/tg-shell/vite.eitaa.config.ts vendor/telegram-tt/.vite.eitaa.config.ts
           (cd vendor/telegram-tt && npx vite build --config .vite.eitaa.config.ts --mode production)
           rm -f vendor/telegram-tt/.vite.eitaa.config.ts
+          echo "=== dist/tg-shell summary ==="
+          ls -la dist/tg-shell
+          echo "=== dist/tg-shell/index.html ==="
+          head -n 80 dist/tg-shell/index.html
 
       - name: Verify CipherGap integrity hashes + prepare dual-WebView Android assets
         run: |
